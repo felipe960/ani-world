@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANI-WORLD — Presentación</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@300;400;600;700;900&display=swap');
+
+  :root {
+    --green: #00FF88;
+    --green2: #00C96A;
+    --teal: #00D4AA;
+    --dark: #080F0A;
+    --card: #0E1A10;
+    --card2: #162018;
+    --text: #E8F5E9;
+    --muted: #6B9E72;
+    --yellow: #FFD700;
+    --orange: #FF6B35;
+    --red: #FF3B3B;
+    --blue: #4FC3F7;
+    --purple: #CE93D8;
+    --pixel: #00FF88;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--dark);
+    color: var(--text);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* SCANLINES EFFECT */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  .slide {
+    display: none;
+    position: absolute;
+    inset: 0;
+    padding: 50px 80px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    animation: fadeIn 0.4s ease;
+  }
+  .slide.active { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* PIXEL GRID BG */
+  .pixel-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,255,136,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,136,0.03) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+  }
+
+  /* NAV */
+  .nav {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    z-index: 100;
+    background: rgba(0,255,136,0.05);
+    padding: 10px 20px;
+    border-radius: 50px;
+    border: 1px solid rgba(0,255,136,0.15);
+    backdrop-filter: blur(10px);
+  }
+  .nav button {
+    background: var(--green2);
+    border: none;
+    color: var(--dark);
+    padding: 8px 20px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    transition: all 0.2s;
+  }
+  .nav button:hover { opacity: 0.85; transform: scale(0.97); }
+  .nav button:disabled { background: #1a2a1d; color: #3a5a3d; cursor: default; }
+  .nav .counter { font-size: 13px; color: var(--muted); min-width: 60px; text-align: center; font-family: 'Press Start 2P', monospace; font-size: 10px; }
+
+  .dots {
+    position: fixed;
+    right: 28px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #1a2a1d; cursor: pointer; transition: all 0.3s; }
+  .dot.active { background: var(--green); transform: scale(1.5); box-shadow: 0 0 8px var(--green); }
+
+  .progress {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--green), var(--teal), var(--blue));
+    transition: width 0.4s ease;
+    z-index: 200;
+    box-shadow: 0 0 10px var(--green);
+  }
+
+  /* TYPOGRAPHY */
+  h1 { font-size: 58px; font-weight: 900; line-height: 1.1; }
+  h2 { font-size: 40px; font-weight: 800; line-height: 1.2; }
+  h3 { font-size: 20px; font-weight: 700; }
+  p { font-size: 16px; line-height: 1.7; color: var(--muted); }
+
+  .pixel-font { font-family: 'Press Start 2P', monospace; }
+
+  .tag {
+    display: inline-block;
+    background: rgba(0,255,136,0.1);
+    color: var(--green);
+    border: 1px solid rgba(0,255,136,0.25);
+    padding: 4px 14px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 18px;
+    font-family: 'Press Start 2P', monospace;
+    letter-spacing: 1px;
+  }
+
+  .gradient-text {
+    background: linear-gradient(135deg, var(--green), var(--teal), var(--blue));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid rgba(0,255,136,0.08);
+    border-radius: 16px;
+    padding: 24px;
+  }
+
+  /* PIXEL ART ANIMAL */
+  .pixel-animal {
+    image-rendering: pixelated;
+    font-size: 72px;
+    filter: drop-shadow(0 0 20px rgba(0,255,136,0.4));
+    animation: float 2.5s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  /* POKEDEX CARD */
+  .pokedex-card {
+    background: var(--card);
+    border: 2px solid var(--green);
+    border-radius: 12px;
+    padding: 0;
+    overflow: hidden;
+    box-shadow: 0 0 30px rgba(0,255,136,0.15), inset 0 0 30px rgba(0,0,0,0.3);
+    min-width: 260px;
+  }
+  .pokedex-header {
+    background: linear-gradient(135deg, #0a2010, #0e2a15);
+    border-bottom: 2px solid var(--green);
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .pokedex-header .id { font-family: 'Press Start 2P', monospace; font-size: 10px; color: var(--green); }
+  .pokedex-header .status { font-size: 10px; font-weight: 700; }
+  .pokedex-img {
+    background: #0a1a0c;
+    padding: 20px;
+    text-align: center;
+    border-bottom: 1px solid rgba(0,255,136,0.1);
+    position: relative;
+  }
+  .pokedex-img::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,255,136,0.02) 3px, rgba(0,255,136,0.02) 4px);
+    pointer-events: none;
+  }
+  .pokedex-body { padding: 16px; }
+  .pokedex-name { font-family: 'Press Start 2P', monospace; font-size: 11px; color: var(--green); margin-bottom: 4px; }
+  .pokedex-sci { font-size: 11px; color: var(--muted); font-style: italic; margin-bottom: 12px; }
+  .badge-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .badge {
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    font-family: 'Press Start 2P', monospace;
+  }
+  .badge.mammal { background: rgba(255,215,0,0.15); color: var(--yellow); border: 1px solid rgba(255,215,0,0.3); }
+  .badge.domestic { background: rgba(79,195,247,0.15); color: var(--blue); border: 1px solid rgba(79,195,247,0.3); }
+  .badge.rare { background: rgba(206,147,216,0.15); color: var(--purple); border: 1px solid rgba(206,147,216,0.3); }
+  .badge.danger { background: rgba(255,59,59,0.15); color: var(--red); border: 1px solid rgba(255,59,59,0.3); }
+  .badge.safe { background: rgba(0,255,136,0.15); color: var(--green); border: 1px solid rgba(0,255,136,0.3); }
+  .badge.extinct { background: rgba(255,107,53,0.15); color: var(--orange); border: 1px solid rgba(255,107,53,0.3); }
+  .stat-row { display: flex; justify-content: space-between; font-size: 11px; padding: 4px 0; border-bottom: 1px solid rgba(0,255,136,0.05); }
+  .stat-row .label { color: var(--muted); }
+  .stat-row .value { color: var(--text); font-weight: 600; }
+
+  /* SCAN FLOW */
+  .scan-flow { display: flex; align-items: center; gap: 0; width: 100%; max-width: 1000px; margin-top: 28px; }
+  .scan-step {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid rgba(0,255,136,0.08);
+    border-radius: 16px;
+    padding: 24px 16px;
+    text-align: center;
+  }
+  .scan-step .num {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    color: var(--green);
+    margin-bottom: 12px;
+  }
+  .scan-step .icon { font-size: 36px; margin-bottom: 12px; display: block; }
+  .scan-step h4 { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .scan-step p { font-size: 12px; }
+  .scan-arrow { font-size: 24px; color: var(--green); padding: 0 8px; flex-shrink: 0; opacity: 0.6; }
+
+  /* COLLECTION VIEW */
+  .collection-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    width: 100%;
+    max-width: 700px;
+    margin-top: 20px;
+  }
+  .col-item {
+    aspect-ratio: 1;
+    background: var(--card);
+    border: 1px solid rgba(0,255,136,0.1);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .col-item.found { border-color: rgba(0,255,136,0.4); box-shadow: 0 0 10px rgba(0,255,136,0.1); }
+  .col-item.undiscovered { filter: brightness(0.2) contrast(0); }
+  .col-item.undiscovered::after {
+    content: '?';
+    position: absolute;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 14px;
+    color: #1a3a1d;
+  }
+  .col-item .rarity {
+    position: absolute;
+    top: 2px; right: 4px;
+    font-size: 8px;
+  }
+
+  /* AI FEATURE */
+  .ai-compare {
+    display: flex;
+    gap: 30px;
+    align-items: center;
+    margin-top: 28px;
+    width: 100%;
+    max-width: 900px;
+  }
+  .ai-box {
+    flex: 1;
+    background: var(--card);
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(0,255,136,0.1);
+  }
+  .ai-box-header {
+    padding: 10px 16px;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: 'Press Start 2P', monospace;
+    border-bottom: 1px solid rgba(0,255,136,0.08);
+  }
+  .ai-box-header.real { color: var(--blue); background: rgba(79,195,247,0.05); }
+  .ai-box-header.pixel { color: var(--green); background: rgba(0,255,136,0.05); }
+  .ai-box-content { padding: 24px; text-align: center; font-size: 60px; }
+  .ai-arrow-big { font-size: 40px; color: var(--green); flex-shrink: 0; animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:0.5;transform:scale(0.9)} 50%{opacity:1;transform:scale(1.1)} }
+
+  /* CONSERVATION */
+  .conservation-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    width: 100%;
+    max-width: 860px;
+    margin-top: 24px;
+  }
+  .con-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 20px;
+    border-left: 4px solid var(--green);
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .con-card.red { border-left-color: var(--red); }
+  .con-card.orange { border-left-color: var(--orange); }
+  .con-card.blue { border-left-color: var(--blue); }
+  .con-card .icon { font-size: 28px; flex-shrink: 0; }
+  .con-card h4 { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .con-card p { font-size: 12px; }
+
+  /* PRICING */
+  .pricing-row {
+    display: flex;
+    gap: 20px;
+    width: 100%;
+    max-width: 860px;
+    margin-top: 28px;
+  }
+  .price-card {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid rgba(0,255,136,0.08);
+    border-radius: 18px;
+    padding: 28px;
+    text-align: center;
+  }
+  .price-card.featured {
+    border-color: rgba(0,255,136,0.4);
+    background: linear-gradient(135deg, rgba(0,255,136,0.05), rgba(0,212,170,0.05));
+    box-shadow: 0 0 30px rgba(0,255,136,0.08);
+    transform: scale(1.04);
+  }
+  .price-card .amount { font-size: 38px; font-weight: 900; color: var(--green); margin: 10px 0; }
+  .price-card ul { list-style: none; margin-top: 14px; }
+  .price-card ul li { font-size: 12px; color: var(--muted); padding: 4px 0; }
+  .price-card ul li::before { content: "▶ "; color: var(--green); font-size: 8px; }
+
+  /* ROADMAP */
+  .roadmap { display: flex; gap: 0; width: 100%; max-width: 1000px; margin-top: 32px; position: relative; }
+  .roadmap::before {
+    content: '';
+    position: absolute;
+    top: 28px; left: 10%; right: 10%;
+    height: 2px;
+    background: linear-gradient(90deg, var(--green), var(--teal), var(--blue));
+    box-shadow: 0 0 8px var(--green);
+  }
+  .phase { flex: 1; text-align: center; padding: 0 8px; }
+  .phase-dot {
+    width: 56px; height: 56px;
+    border-radius: 8px;
+    margin: 0 auto 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    position: relative; z-index: 1;
+    border: 2px solid var(--green);
+  }
+  .phase-dot.p1 { background: linear-gradient(135deg, #0a2010, #142a18); box-shadow: 0 0 15px rgba(0,255,136,0.3); }
+  .phase-dot.p2 { background: linear-gradient(135deg, #0a1a20, #102030); border-color: var(--teal); box-shadow: 0 0 15px rgba(0,212,170,0.3); }
+  .phase-dot.p3 { background: linear-gradient(135deg, #0a1020, #102028); border-color: var(--blue); box-shadow: 0 0 15px rgba(79,195,247,0.3); }
+  .phase h4 { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+  .phase p { font-size: 11px; }
+  .phase .timeline { font-size: 9px; color: var(--green); font-family: 'Press Start 2P', monospace; margin-bottom: 8px; }
+
+  /* MARKET NUMS */
+  .market-row { display: flex; gap: 20px; width: 100%; max-width: 900px; margin-top: 28px; }
+  .market-card {
+    flex: 1;
+    background: var(--card);
+    border-radius: 16px;
+    padding: 28px;
+    text-align: center;
+    border: 1px solid rgba(0,255,136,0.08);
+  }
+  .market-card .big { font-size: 40px; font-weight: 900; color: var(--green); font-family: 'Press Start 2P', monospace; font-size: 24px; }
+  .market-card .label { font-size: 13px; font-weight: 700; margin-top: 10px; color: var(--text); }
+  .market-card p { font-size: 12px; margin-top: 6px; }
+
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<!-- SLIDE 1: PORTADA -->
+<div class="slide active" id="s1">
+  <div class="pixel-bg"></div>
+  <div style="text-align:center;position:relative;z-index:1">
+    <div class="pixel-animal" style="font-size:90px;margin-bottom:16px">🦎</div>
+    <div class="tag">// CONCEPTO · 2026</div>
+    <h1 class="pixel-font gradient-text" style="font-size:48px;margin-bottom:8px">ANI-WORLD</h1>
+    <div style="font-family:'Press Start 2P',monospace;font-size:11px;color:var(--muted);margin-bottom:24px;letter-spacing:2px">CATCH · LEARN · PROTECT</div>
+    <p style="max-width:580px;font-size:17px;margin:0 auto">La Pokédex de la vida real. Escanea animales con tu cámara, la IA los identifica y genera su ficha pixel art. Colecciona. Aprende. Concientiza.</p>
+    <div style="margin-top:28px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <span style="background:rgba(0,255,136,0.1);border:1px solid rgba(0,255,136,0.25);color:var(--green);padding:6px 16px;border-radius:4px;font-size:12px;font-weight:700;font-family:'Press Start 2P',monospace;font-size:9px">🤖 IA Visual</span>
+      <span style="background:rgba(79,195,247,0.1);border:1px solid rgba(79,195,247,0.25);color:var(--blue);padding:6px 16px;border-radius:4px;font-size:9px;font-weight:700;font-family:'Press Start 2P',monospace">🎨 Pixel Art IA</span>
+      <span style="background:rgba(255,215,0,0.1);border:1px solid rgba(255,215,0,0.25);color:var(--yellow);padding:6px 16px;border-radius:4px;font-size:9px;font-weight:700;font-family:'Press Start 2P',monospace">📚 Educativo</span>
+      <span style="background:rgba(255,59,59,0.1);border:1px solid rgba(255,59,59,0.25);color:var(--red);padding:6px 16px;border-radius:4px;font-size:9px;font-weight:700;font-family:'Press Start 2P',monospace">🌿 Conservación</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 2: CONCEPTO -->
+<div class="slide" id="s2">
+  <div class="pixel-bg"></div>
+  <div style="display:flex;gap:60px;align-items:center;width:100%;max-width:1000px;position:relative;z-index:1">
+    <div style="flex:1">
+      <div class="tag">// QUÉ ES</div>
+      <h2>Una Pokédex<br><span class="gradient-text">para el mundo real</span></h2>
+      <p style="margin-top:16px;font-size:16px">Ves un animal en la calle, el parque, el campo o el zoológico. Abres ANI-WORLD, apuntas tu cámara y en segundos:</p>
+      <div style="margin-top:20px;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;gap:12px;align-items:center;background:var(--card);border-radius:10px;padding:14px;border:1px solid rgba(0,255,136,0.08)">
+          <span style="font-size:22px">🔍</span>
+          <div><div style="font-size:14px;font-weight:700">La IA identifica el animal exacto</div><div style="font-size:12px;color:var(--muted)">No solo "perro" — sino "Husky Siberiano, macho estimado"</div></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;background:var(--card);border-radius:10px;padding:14px;border:1px solid rgba(0,255,136,0.08)">
+          <span style="font-size:22px">🎨</span>
+          <div><div style="font-size:14px;font-weight:700">Genera su imagen pixel art única</div><div style="font-size:12px;color:var(--muted)">Arte retro 32-bit generado por IA específico para ese animal</div></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;background:var(--card);border-radius:10px;padding:14px;border:1px solid rgba(0,255,136,0.08)">
+          <span style="font-size:22px">📋</span>
+          <div><div style="font-size:14px;font-weight:700">Ficha completa y queda en tu colección</div><div style="font-size:12px;color:var(--muted)">Datos, curiosidades, estado de conservación, rareza</div></div>
+        </div>
+      </div>
+    </div>
+    <div style="flex:0 0 auto">
+      <div class="pokedex-card">
+        <div class="pokedex-header">
+          <span class="id">#0047</span>
+          <span class="status" style="color:var(--green)">★ NUEVO</span>
+        </div>
+        <div class="pokedex-img">
+          <div style="font-size:70px;filter:drop-shadow(0 0 15px rgba(0,255,136,0.5))">🦊</div>
+          <div style="font-family:'Press Start 2P',monospace;font-size:8px;color:var(--muted);margin-top:8px">PIXEL ART GENERADO POR IA</div>
+        </div>
+        <div class="pokedex-body">
+          <div class="pokedex-name">ZORRO ROJO</div>
+          <div class="pokedex-sci">Vulpes vulpes</div>
+          <div class="badge-row">
+            <span class="badge mammal">MAMÍFERO</span>
+            <span class="badge rare">★ POCO COMÚN</span>
+          </div>
+          <div class="stat-row"><span class="label">Tamaño</span><span class="value">45-90 cm</span></div>
+          <div class="stat-row"><span class="label">Dieta</span><span class="value">Omnívoro</span></div>
+          <div class="stat-row"><span class="label">Hábitat</span><span class="value">Bosques, praderas</span></div>
+          <div class="stat-row"><span class="label">Reproducción</span><span class="value">Vivíparo</span></div>
+          <div class="stat-row"><span class="label">Estado</span><span class="value" style="color:var(--green)">● Preocupación menor</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3: CÓMO FUNCIONA -->
+<div class="slide" id="s3">
+  <div class="pixel-bg"></div>
+  <div style="position:relative;z-index:1;width:100%;text-align:center">
+    <div class="tag">// FLUJO DE USO</div>
+    <h2>De la cámara a tu<br><span class="gradient-text">colección en segundos</span></h2>
+    <div class="scan-flow">
+      <div class="scan-step">
+        <div class="num">PASO 01</div>
+        <span class="icon">📷</span>
+        <h4>Escanea</h4>
+        <p>Apuntas la cámara al animal. Foto o video en tiempo real.</p>
+      </div>
+      <div class="scan-arrow">▶</div>
+      <div class="scan-step">
+        <div class="num">PASO 02</div>
+        <span class="icon">🤖</span>
+        <h4>IA Identifica</h4>
+        <p>La IA detecta especie, raza, y datos estimados en menos de 3 segundos.</p>
+      </div>
+      <div class="scan-arrow">▶</div>
+      <div class="scan-step">
+        <div class="num">PASO 03</div>
+        <span class="icon">🎨</span>
+        <h4>Genera Arte</h4>
+        <p>IA crea una imagen pixel art 32-bit única para ese animal específico.</p>
+      </div>
+      <div class="scan-arrow">▶</div>
+      <div class="scan-step">
+        <div class="num">PASO 04</div>
+        <span class="icon">📋</span>
+        <h4>Ficha Completa</h4>
+        <p>Nombre, datos biológicos, dieta, conservación, curiosidades.</p>
+      </div>
+      <div class="scan-arrow">▶</div>
+      <div class="scan-step">
+        <div class="num">PASO 05</div>
+        <span class="icon">🏆</span>
+        <h4>Coleccionado</h4>
+        <p>Queda en tu Pokédex para siempre. Suma a tu progreso regional.</p>
+      </div>
+    </div>
+    <div style="margin-top:20px;background:var(--card);border:1px solid rgba(0,255,136,0.15);border-radius:12px;padding:14px 24px;display:inline-block">
+      <span style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--green)">▶ También funciona sin internet</span>
+      <span style="font-size:12px;color:var(--muted);margin-left:12px">— identifica las más comunes de forma offline</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4: FICHA DETALLADA -->
+<div class="slide" id="s4">
+  <div class="pixel-bg"></div>
+  <div style="display:flex;gap:50px;align-items:flex-start;width:100%;max-width:1000px;position:relative;z-index:1">
+    <div style="flex:1">
+      <div class="tag">// LA FICHA</div>
+      <h2>Datos reales.<br><span class="gradient-text">Presentación épica.</span></h2>
+      <p style="margin-top:12px">Cada animal tiene su ficha completa con información verificada y presentada como una tarjeta de juego retro.</p>
+      <div style="margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div style="background:var(--card);border-radius:10px;padding:14px;border:1px solid rgba(0,255,136,0.08)">
+          <div style="font-size:18px;margin-bottom:6px">🔬</div>
+          <div style="font-size:13px;font-weight:700">Taxonomía completa</div>
+          <div style="font-size:11px;color:var(--muted)">Familia, género, especie, subespecie</div>
+        </div>
+        <div style="background:var(--card);border-radius:10px;padding:14px;border:1px solid rgba(0,255,136,0.08)">
+          <div style="font-size:18px;margin-bottom:6px">📏</div>
+          <div style="font-size:13px;font-weight:700">Dimensiones y peso</div>
+          <div style="font-size:11px;color:var(--muted)">Rangos promedio por sexo</div>
+        </div>
+        <div style="background:var(--card);border-radius:10px;padding:14px;border:1px solid rgba(0,255,136,0.08)">
+          <div style="font-size:18px;margin-bottom:6px">🍖</div>
+          <div style="font-size:13px;font-weight:700">Dieta detallada</div>
+          <div style="font-size:11px;color:var(--muted)">Qué come, cómo caza o forrajea</div>
+        </div>
+        <div style="background:var(--card);border-radius:10px;padding:14px;border:1px solid rgba(0,255,136,0.08)">
+          <div style="font-size:18px;margin-bottom:6px">🥚</div>
+          <div style="font-size:13px;font-weight:700">Reproducción</div>
+          <div style="font-size:11px;color:var(--muted)">Ovíparo, vivíparo, marsupial, etc.</div>
+        </div>
+        <div style="background:var(--card);border-radius:10px;padding:14px;border:1px solid rgba(255,59,59,0.15);border-left:3px solid var(--red)">
+          <div style="font-size:18px;margin-bottom:6px">⚠️</div>
+          <div style="font-size:13px;font-weight:700">¿Es peligroso?</div>
+          <div style="font-size:11px;color:var(--muted)">Nivel de riesgo y qué hacer</div>
+        </div>
+        <div style="background:var(--card);border-radius:10px;padding:14px;border:1px solid rgba(255,107,53,0.15);border-left:3px solid var(--orange)">
+          <div style="font-size:18px;margin-bottom:6px">🌿</div>
+          <div style="font-size:13px;font-weight:700">Impacto humano</div>
+          <div style="font-size:11px;color:var(--muted)">Caza, hábitat, contaminación</div>
+        </div>
+      </div>
+    </div>
+    <div style="flex:0 0 auto">
+      <div class="pokedex-card" style="min-width:240px">
+        <div class="pokedex-header">
+          <span class="id">#0112</span>
+          <span class="status" style="color:var(--red)">⚠ PELIGRO</span>
+        </div>
+        <div class="pokedex-img">
+          <div style="font-size:65px;filter:drop-shadow(0 0 15px rgba(255,107,53,0.5))">🐆</div>
+        </div>
+        <div class="pokedex-body">
+          <div class="pokedex-name">JAGUAR</div>
+          <div class="pokedex-sci">Panthera onca</div>
+          <div class="badge-row">
+            <span class="badge mammal">MAMÍFERO</span>
+            <span class="badge extinct">VULNERABLE</span>
+          </div>
+          <div class="stat-row"><span class="label">Peso</span><span class="value">56-96 kg</span></div>
+          <div class="stat-row"><span class="label">Velocidad</span><span class="value">80 km/h</span></div>
+          <div class="stat-row"><span class="label">Reproducción</span><span class="value">Vivíparo</span></div>
+          <div class="stat-row"><span class="label">Depredador</span><span class="value" style="color:var(--orange)">⚠ Humanos</span></div>
+          <div style="margin-top:10px;background:rgba(255,59,59,0.08);border:1px solid rgba(255,59,59,0.2);border-radius:6px;padding:8px;font-size:10px;color:var(--red)">
+            ⚠ Su principal amenaza es la pérdida de hábitat por deforestación humana
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5: IA + PIXEL ART -->
+<div class="slide" id="s5">
+  <div class="pixel-bg"></div>
+  <div style="position:relative;z-index:1;width:100%;text-align:center">
+    <div class="tag">// TECNOLOGÍA IA</div>
+    <h2>Real → <span class="gradient-text">Pixel Art</span><br>generado en segundos</h2>
+    <div class="ai-compare">
+      <div class="ai-box" style="flex:1">
+        <div class="ai-box-header real">📷 FOTO REAL</div>
+        <div class="ai-box-content">🐊</div>
+        <div style="padding:12px 16px;font-size:12px;color:var(--muted)">Usuario toma foto del animal en su ambiente natural</div>
+      </div>
+      <div style="flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:10px">
+        <div class="ai-arrow-big">⚡</div>
+        <div style="font-family:'Press Start 2P',monospace;font-size:8px;color:var(--green);text-align:center;line-height:1.8">IA<br>DETECTA<br>↓<br>IA<br>GENERA</div>
+      </div>
+      <div class="ai-box" style="flex:1">
+        <div class="ai-box-header pixel">🎨 PIXEL ART GENERADO</div>
+        <div class="ai-box-content" style="image-rendering:pixelated;filter:drop-shadow(0 0 20px rgba(0,255,136,0.5))">🐊</div>
+        <div style="padding:12px 16px;font-size:12px;color:var(--muted)">Arte retro 32-bit único, guardado en su colección para siempre</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:16px;margin-top:20px;justify-content:center">
+      <div style="background:var(--card);border-radius:10px;padding:14px 20px;border:1px solid rgba(0,255,136,0.1);font-size:13px">
+        <span style="color:var(--green);font-weight:700">Identificación a nivel de raza</span><br>
+        <span style="color:var(--muted);font-size:11px">No solo "perro" → "Golden Retriever, hembra joven"</span>
+      </div>
+      <div style="background:var(--card);border-radius:10px;padding:14px 20px;border:1px solid rgba(0,255,136,0.1);font-size:13px">
+        <span style="color:var(--green);font-weight:700">8M+ especies en base de datos</span><br>
+        <span style="color:var(--muted);font-size:11px">Animales, insectos, aves, reptiles, marinos</span>
+      </div>
+      <div style="background:var(--card);border-radius:10px;padding:14px 20px;border:1px solid rgba(0,255,136,0.1);font-size:13px">
+        <span style="color:var(--green);font-weight:700">Arte único por captura</span><br>
+        <span style="color:var(--muted);font-size:11px">Cada ficha pixel art es irrepetible</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 6: COLECCIÓN -->
+<div class="slide" id="s6">
+  <div class="pixel-bg"></div>
+  <div style="position:relative;z-index:1;width:100%;text-align:center">
+    <div class="tag">// TU POKÉDEX</div>
+    <h2>Completa tu<br><span class="gradient-text">colección regional</span></h2>
+    <div style="display:flex;gap:30px;align-items:flex-start;margin-top:24px;max-width:900px;width:100%">
+      <div style="flex:1;text-align:left">
+        <div style="background:var(--card);border-radius:14px;padding:18px;border:1px solid rgba(0,255,136,0.15);margin-bottom:14px">
+          <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--muted);margin-bottom:8px">PROGRESO CHILE</div>
+          <div style="font-size:28px;font-weight:900;color:var(--green)">47<span style="font-size:16px;color:var(--muted)">/200</span></div>
+          <div style="background:rgba(0,255,136,0.1);border-radius:6px;height:8px;margin-top:8px;overflow:hidden">
+            <div style="width:23%;height:100%;background:linear-gradient(90deg,var(--green),var(--teal));border-radius:6px;box-shadow:0 0 10px var(--green)"></div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:8px;padding:10px 14px;border:1px solid rgba(255,215,0,0.1)">
+            <span style="font-size:12px;font-weight:700">⭐ Animales raros</span>
+            <span style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--yellow)">3/15</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:8px;padding:10px 14px;border:1px solid rgba(206,147,216,0.1)">
+            <span style="font-size:12px;font-weight:700">💜 Animales legendarios</span>
+            <span style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--purple)">0/5</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:8px;padding:10px 14px;border:1px solid rgba(255,59,59,0.1)">
+            <span style="font-size:12px;font-weight:700">🔴 En peligro de extinción</span>
+            <span style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--red)">2/12</span>
+          </div>
+        </div>
+      </div>
+      <div style="flex:1">
+        <div class="collection-grid">
+          <div class="col-item found">🐕<div class="rarity">⚪</div></div>
+          <div class="col-item found">🐈<div class="rarity">⚪</div></div>
+          <div class="col-item found">🦎<div class="rarity">🟡</div></div>
+          <div class="col-item found">🦊<div class="rarity">🟡</div></div>
+          <div class="col-item found">🦋<div class="rarity">⚪</div></div>
+          <div class="col-item found">🐦<div class="rarity">⚪</div></div>
+          <div class="col-item found">🐸<div class="rarity">🟡</div></div>
+          <div class="col-item found">🦅<div class="rarity">🟡</div></div>
+          <div class="col-item found">🐢<div class="rarity">🔴</div></div>
+          <div class="col-item undiscovered">🐆</div>
+          <div class="col-item undiscovered">🦁</div>
+          <div class="col-item undiscovered">🦈</div>
+          <div class="col-item undiscovered">🦅</div>
+          <div class="col-item undiscovered">🦉</div>
+          <div class="col-item undiscovered">🐺</div>
+          <div class="col-item undiscovered">🦝</div>
+          <div class="col-item undiscovered">🐻</div>
+          <div class="col-item undiscovered">🦜</div>
+        </div>
+        <div style="margin-top:10px;font-size:11px;color:var(--muted);font-family:'Press Start 2P',monospace">⚪ COMÚN &nbsp; 🟡 RARO &nbsp; 🔴 LEGENDARIO</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 7: CONSERVACIÓN -->
+<div class="slide" id="s7">
+  <div class="pixel-bg"></div>
+  <div style="position:relative;z-index:1;width:100%;text-align:center">
+    <div class="tag">// IMPACTO REAL</div>
+    <h2>No solo coleccionar.<br><span class="gradient-text">Concientizar.</span></h2>
+    <div class="conservation-grid">
+      <div class="con-card red">
+        <div class="icon">🔴</div>
+        <div>
+          <h4>Estado de extinción visible</h4>
+          <p>Cada ficha muestra claramente si el animal está en peligro crítico, vulnerable, o extinto en estado salvaje. No es un dato escondido — es lo primero que ves.</p>
+        </div>
+      </div>
+      <div class="con-card orange">
+        <div class="icon">🌿</div>
+        <div>
+          <h4>Impacto humano documentado</h4>
+          <p>"Sus principales cazadores son los humanos por deforestación." Datos reales, contexto real. La app no suaviza la realidad.</p>
+        </div>
+      </div>
+      <div class="con-card blue">
+        <div class="icon">📍</div>
+        <div>
+          <h4>Mapa de avistamientos reales</h4>
+          <p>Cada captura de usuario contribuye a un mapa global. Los científicos pueden usar los datos para rastrear poblaciones reales.</p>
+        </div>
+      </div>
+      <div class="con-card">
+        <div class="icon">🏫</div>
+        <div>
+          <h4>Herramienta educativa</h4>
+          <p>Profesores pueden crear "misiones" para sus alumnos. Colegios y museos pueden asociarse para crear colecciones guiadas.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 8: MERCADO -->
+<div class="slide" id="s8">
+  <div class="pixel-bg"></div>
+  <div style="position:relative;z-index:1;width:100%;text-align:center">
+    <div class="tag">// OPORTUNIDAD</div>
+    <h2>El mercado existe.<br><span class="gradient-text">Nadie lo hace bien.</span></h2>
+    <div class="market-row">
+      <div class="market-card">
+        <div class="big">500M</div>
+        <div class="label">hispanohablantes</div>
+        <p>Sin una app de naturaleza gamificada dominante en español</p>
+      </div>
+      <div class="market-card" style="border-color:rgba(0,255,136,0.2)">
+        <div class="big">$4B</div>
+        <div class="label">mercado edtech</div>
+        <p>Apps educativas para niños y jóvenes, crecimiento anual 15%</p>
+      </div>
+      <div class="market-card">
+        <div class="big">3M</div>
+        <div class="label">usuarios iNaturalist</div>
+        <p>Sin gamificación ni pixel art. Solo ciencia. ANI-WORLD es la versión divertida.</p>
+      </div>
+    </div>
+    <div style="margin-top:20px;display:flex;gap:16px;justify-content:center;max-width:800px;width:100%">
+      <div style="flex:1;background:var(--card);border-radius:12px;padding:16px;border:1px solid rgba(0,255,136,0.1)">
+        <div style="font-size:14px;font-weight:700;color:var(--text)">Pokémon GO</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px">Referencia de mercado: $1B/año. ANI-WORLD hace lo mismo pero con animales reales y aprendizaje.</div>
+      </div>
+      <div style="flex:1;background:var(--card);border-radius:12px;padding:16px;border:1px solid rgba(255,215,0,0.15)">
+        <div style="font-size:14px;font-weight:700;color:var(--yellow)">Duolingo</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px">Prueba que gamificación + aprendizaje crea hábito diario masivo. Mismo modelo aplicado a naturaleza.</div>
+      </div>
+      <div style="flex:1;background:var(--card);border-radius:12px;padding:16px;border:1px solid rgba(79,195,247,0.15)">
+        <div style="font-size:14px;font-weight:700;color:var(--blue)">WWF / Zoos</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px">Potenciales aliados y clientes B2B. Pagan por herramientas educativas con alcance masivo.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 9: MODELO NEGOCIO -->
+<div class="slide" id="s9">
+  <div class="pixel-bg"></div>
+  <div style="position:relative;z-index:1;width:100%;text-align:center">
+    <div class="tag">// MONETIZACIÓN</div>
+    <h2>Gratis para enganchar.<br><span class="gradient-text">Premium para retener.</span></h2>
+    <div class="pricing-row">
+      <div class="price-card">
+        <div style="font-size:36px">🥚</div>
+        <h3 style="margin-top:10px">Explorador</h3>
+        <div class="amount">$0</div>
+        <div style="font-size:12px;color:var(--muted)">para siempre</div>
+        <ul>
+          <li>20 escaneos por mes</li>
+          <li>Colección básica</li>
+          <li>Ficha estándar</li>
+          <li>Mapa regional</li>
+        </ul>
+      </div>
+      <div class="price-card featured">
+        <div style="font-size:36px">🔭</div>
+        <h3 style="margin-top:10px">Naturalista</h3>
+        <div class="amount">$5</div>
+        <div style="font-size:12px;color:var(--muted)">por mes</div>
+        <ul>
+          <li>Escaneos ilimitados</li>
+          <li>Pixel art en HD</li>
+          <li>Ficha completa + curiosidades</li>
+          <li>Colecciones globales</li>
+          <li>Identificación de razas</li>
+          <li>Sin anuncios</li>
+        </ul>
+      </div>
+      <div class="price-card">
+        <div style="font-size:36px">🏫</div>
+        <h3 style="margin-top:10px">Educador</h3>
+        <div class="amount">$15</div>
+        <div style="font-size:12px;color:var(--muted)">por mes</div>
+        <ul>
+          <li>Hasta 30 alumnos</li>
+          <li>Misiones personalizadas</li>
+          <li>Reportes de progreso</li>
+          <li>Dashboard de profesor</li>
+        </ul>
+      </div>
+    </div>
+    <div style="margin-top:20px;display:flex;gap:30px;justify-content:center">
+      <div style="text-align:center"><div style="font-size:26px;font-weight:900;color:var(--green)">200 usuarios</div><div style="font-size:12px;color:var(--muted)">= $1,000/mes</div></div>
+      <div style="text-align:center"><div style="font-size:26px;font-weight:900;color:var(--teal)">1,000 usuarios</div><div style="font-size:12px;color:var(--muted)">= $5,000/mes</div></div>
+      <div style="text-align:center"><div style="font-size:26px;font-weight:900;color:var(--blue)">5,000 usuarios</div><div style="font-size:12px;color:var(--muted)">= $25,000/mes</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 10: ROADMAP -->
+<div class="slide" id="s10">
+  <div class="pixel-bg"></div>
+  <div style="position:relative;z-index:1;width:100%;text-align:center">
+    <div class="tag">// ROADMAP</div>
+    <h2>De MVP a producto<br><span class="gradient-text">con impacto global</span></h2>
+    <div class="roadmap">
+      <div class="phase">
+        <div class="phase-dot p1">📷</div>
+        <div class="timeline">SEM 1-2</div>
+        <h4>MVP</h4>
+        <p style="font-size:11px">Cámara, identificación IA, ficha básica, colección, Stripe</p>
+      </div>
+      <div class="phase">
+        <div class="phase-dot p1">🎨</div>
+        <div class="timeline">SEM 3-4</div>
+        <h4>Pixel Art</h4>
+        <p style="font-size:11px">Generación de imágenes IA por animal, animaciones retro</p>
+      </div>
+      <div class="phase">
+        <div class="phase-dot p2">🗺️</div>
+        <div class="timeline">MES 2</div>
+        <h4>Mapa + Social</h4>
+        <p style="font-size:11px">Mapa de avistamientos, comparar colecciones con amigos</p>
+      </div>
+      <div class="phase">
+        <div class="phase-dot p2">🏫</div>
+        <div class="timeline">MES 3</div>
+        <h4>Educación</h4>
+        <p style="font-size:11px">Dashboard de profesor, misiones, alianzas con colegios</p>
+      </div>
+      <div class="phase">
+        <div class="phase-dot p3">🌍</div>
+        <div class="timeline">MES 6+</div>
+        <h4>Global</h4>
+        <p style="font-size:11px">Colecciones mundiales, app nativa, alianzas con ONGs</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 11: CIERRE -->
+<div class="slide" id="s11">
+  <div class="pixel-bg"></div>
+  <div style="text-align:center;position:relative;z-index:1">
+    <div style="font-size:80px;filter:drop-shadow(0 0 30px rgba(0,255,136,0.5));animation:float 2.5s ease-in-out infinite;margin-bottom:20px">🌍</div>
+    <div class="tag">// ANI-WORLD · 2026</div>
+    <h1 class="gradient-text" style="font-size:46px">Catch them all.</h1>
+    <h1 style="font-size:46px;margin-top:8px">But <span class="gradient-text">for real.</span></h1>
+    <p style="max-width:600px;margin:20px auto;font-size:17px">La primera Pokédex real con IA. Identifica animales, colecciona su arte pixel, aprende sobre ellos y ayuda a protegerlos. Para el mercado hispanohablante. Construida para escalar globalmente.</p>
+    <div style="margin-top:32px;display:flex;gap:16px;justify-content:center">
+      <div style="background:linear-gradient(135deg,var(--green),var(--teal));padding:13px 32px;border-radius:6px;font-weight:700;font-size:15px;color:var(--dark);cursor:pointer;font-family:'Press Start 2P',monospace;font-size:11px">
+        ▶ START GAME
+      </div>
+    </div>
+    <div style="margin-top:20px;font-family:'Press Start 2P',monospace;font-size:9px;color:var(--muted)">PRESS ANY KEY TO CONTINUE</div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <button id="btnPrev" onclick="changeSlide(-1)" disabled>◀ PREV</button>
+  <span class="counter" id="counter">01/11</span>
+  <button id="btnNext" onclick="changeSlide(1)">NEXT ▶</button>
+</div>
+<div class="dots" id="dots"></div>
+
+<script>
+  let current = 0;
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+
+  const dotsEl = document.getElementById('dots');
+  for (let i = 0; i < total; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => goTo(i);
+    dotsEl.appendChild(d);
+  }
+
+  function goTo(n) {
+    slides[current].classList.remove('active');
+    document.querySelectorAll('.dot')[current].classList.remove('active');
+    current = n;
+    slides[current].classList.add('active');
+    document.querySelectorAll('.dot')[current].classList.add('active');
+    const num = String(current + 1).padStart(2, '0');
+    const tot = String(total).padStart(2, '0');
+    document.getElementById('counter').textContent = num + '/' + tot;
+    document.getElementById('btnPrev').disabled = current === 0;
+    document.getElementById('btnNext').disabled = current === total - 1;
+    document.getElementById('progress').style.width = ((current + 1) / total * 100) + '%';
+  }
+
+  function changeSlide(dir) {
+    const next = current + dir;
+    if (next >= 0 && next < total) goTo(next);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') changeSlide(1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') changeSlide(-1);
+  });
+
+  document.getElementById('progress').style.width = (1 / total * 100) + '%';
+</script>
+</body>
+</html>
